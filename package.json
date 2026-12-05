@@ -1,0 +1,10 @@
+{
+  "name": "conquian",
+  "version": "1.0.0",
+  "description": "Conquian - Juegos de mesa",
+  "dependencies": {
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/android": "^8.5.0"
+  }
+}
