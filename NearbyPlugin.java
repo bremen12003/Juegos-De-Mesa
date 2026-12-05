@@ -38,7 +38,8 @@ import java.util.Map;
 @CapacitorPlugin(
     name = "Nearby",
     permissions = {
-        @Permission(alias = "loc", strings = {"android.permission.ACCESS_FINE_LOCATION"}),
+        @Permission(alias = "loc", strings = {"android.permission.ACCESS_COARSE_LOCATION"}),
+        @Permission(alias = "fine", strings = {"android.permission.ACCESS_FINE_LOCATION"}),
         @Permission(alias = "bt", strings = {
             "android.permission.BLUETOOTH_SCAN",
             "android.permission.BLUETOOTH_ADVERTISE",
@@ -61,7 +62,7 @@ public class NearbyPlugin extends Plugin {
     private List<String> missing() {
         List<String> need = new ArrayList<>();
         int sdk = Build.VERSION.SDK_INT;
-        if (sdk <= 31 && getPermissionState("loc") != PermissionState.GRANTED) need.add("loc");
+        if (getPermissionState("loc") != PermissionState.GRANTED) need.add("loc");
         if (sdk >= 31 && getPermissionState("bt") != PermissionState.GRANTED) need.add("bt");
         if (sdk >= 33 && getPermissionState("wifi") != PermissionState.GRANTED) need.add("wifi");
         return need;
@@ -71,6 +72,7 @@ public class NearbyPlugin extends Plugin {
     public void start(PluginCall call) {
         List<String> need = missing();
         if (!need.isEmpty()) {
+            if (Build.VERSION.SDK_INT <= 31 && getPermissionState("fine") != PermissionState.GRANTED) need.add("fine");
             requestPermissionForAliases(need.toArray(new String[0]), call, "permsDone");
             return;
         }
