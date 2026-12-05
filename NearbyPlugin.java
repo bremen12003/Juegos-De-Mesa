@@ -63,6 +63,7 @@ public class NearbyPlugin extends Plugin {
         List<String> need = new ArrayList<>();
         int sdk = Build.VERSION.SDK_INT;
         if (getPermissionState("loc") != PermissionState.GRANTED) need.add("loc");
+        if (getPermissionState("fine") != PermissionState.GRANTED) need.add("fine");
         if (sdk >= 31 && getPermissionState("bt") != PermissionState.GRANTED) need.add("bt");
         if (sdk >= 33 && getPermissionState("wifi") != PermissionState.GRANTED) need.add("wifi");
         return need;
@@ -72,7 +73,6 @@ public class NearbyPlugin extends Plugin {
     public void start(PluginCall call) {
         List<String> need = missing();
         if (!need.isEmpty()) {
-            if (Build.VERSION.SDK_INT <= 31 && getPermissionState("fine") != PermissionState.GRANTED) need.add("fine");
             requestPermissionForAliases(need.toArray(new String[0]), call, "permsDone");
             return;
         }
@@ -82,7 +82,7 @@ public class NearbyPlugin extends Plugin {
     @PermissionCallback
     private void permsDone(PluginCall call) {
         if (!missing().isEmpty()) {
-            call.reject("Falta el permiso de Bluetooth / dispositivos cercanos. Acéptalo para jugar con otro teléfono.");
+            call.reject("Falta un permiso. En Ajustes > Apps > Conquian > Permisos acepta Ubicación PRECISA y Dispositivos cercanos.");
             return;
         }
         go(call);
