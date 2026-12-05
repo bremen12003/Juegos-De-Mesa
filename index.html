@@ -2705,9 +2705,10 @@ body{
  function N(){try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Nearby||null}catch(e){return null}}
  var store={},cur=null,peerUp=false,wired=false,waiters=[],discTimer=0,discOn=false,created={},myCode=null;
  function banner(t){try{var d=document.getElementById('nx-b');if(!d){d=document.createElement('div');d.id='nx-b';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:2147483646;background:#7a1010;color:#fff;font:bold 14px system-ui;padding:10px;border-radius:10px;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},6000)}catch(e){}}
+ function dbg(t){try{var d=document.getElementById('nx-d');if(!d){d=document.createElement('div');d.id='nx-d';d.style.cssText='position:fixed;left:6px;bottom:4px;z-index:2147483645;background:rgba(0,0,0,.65);color:#9f9;font:11px monospace;padding:3px 6px;border-radius:5px;pointer-events:none;max-width:95%';document.body.appendChild(d)}d.textContent=t}catch(e){}}
  function wire(){if(wired)return;wired=true;var P=N();
   P.addListener('msg',function(e){try{var m=JSON.parse(e.data);if(m.t==='rec'&&cur){store[cur]=m.value;var w=waiters;waiters=[];w.forEach(function(f){f()})}}catch(x){}});
-  P.addListener('link',function(e){peerUp=!!e.up;if(e.up&&myCode&&cur&&store[cur]){send(store[cur])}})}
+  P.addListener('link',function(e){peerUp=!!e.up;dbg(e.up?'✅ conectado con el otro teléfono':'❌ conexión cerrada');if(e.up&&myCode&&cur&&store[cur]){send(store[cur])}})}
  function send(v){if(!peerUp)return;try{N().send({data:JSON.stringify({t:'rec',value:v})}).catch(function(x){banner('No se pudo mandar: '+(x&&x.message||x))})}catch(e){}}
  function resp(obj){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(obj)}})}
  function fail(m){banner(m);return resp({error:m})}
@@ -2720,19 +2721,19 @@ body{
     var job=(async function(){
      try{if(discOn){await P.stopDiscovery();discOn=false}}catch(e){}
      myCode=String(v.tableCode);var id='mesa-'+myCode;peerUp=false;store[id]=v;cur=id;
-     await P.start({mode:'host',name:myCode+'|'+(v.hostName||'')+'|'+(v.seriesTarget||1)});
+     await P.start({mode:'host',name:myCode+'|'+(v.hostName||'')+'|'+(v.seriesTarget||1)});dbg('📡 publicando mesa '+myCode+' (esperando al otro)');
      return id})();
     if(k){created[k]=job;job.catch(function(){delete created[k]})}
     var nid=await job;return resp({data:{id:nid}})}
    if(a==='records.list'){
     if(!discOn){await P.start({mode:'join',name:'J'});discOn=true}
     clearTimeout(discTimer);discTimer=setTimeout(function(){if(discOn){discOn=false;try{P.stopDiscovery()}catch(e){}}},6000);
-    var r=await P.listFound();return resp({data:{records:(r.list||[]).map(stub)}})}
+    var r=await P.listFound();dbg('🔎 buscando · mesas vistas: '+(r.list||[]).length+((r.list||[]).length?' → '+r.list.map(function(x){return x.name}).join(', '):''));return resp({data:{records:(r.list||[]).map(stub)}})}
    if(a==='records.get'){var id2=g.id;
     if(store[id2]&&(id2===cur&&(myCode||peerUp)))return resp({data:{id:id2,value:store[id2]}});
     if(String(id2).indexOf('mesa-')===0)return resp({data:store[id2]?{id:id2,value:store[id2]}:null});
     cur=id2;myCode=null;delete store[id2];
-    await P.connect({id:id2});peerUp=true;discOn=false;
+    dbg('🔗 conectando…');await P.connect({id:id2});peerUp=true;discOn=false;
     await new Promise(function(res,rej){if(store[id2])return res();var t=setTimeout(function(){rej(new Error('La mesa no respondió'))},8000);waiters.push(function(){clearTimeout(t);res()})});
     return resp({data:{id:id2,value:store[id2]}})}
    if(a==='records.replace'){store[g.id]=g.value;if(g.id===cur)send(g.value);return resp({data:{id:g.id}})}
