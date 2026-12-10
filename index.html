@@ -2714,7 +2714,7 @@ body{
  function fail(m){banner(m);return resp({error:m})}
  function stub(f){var p=String(f.name||'').split('|');return{id:f.id,value:{status:'waiting',guestName:null,hostId:f.id,tableCode:p[0]||'',hostName:p[1]||'',seriesTarget:+p[2]||1}}}
  async function handle(o){
-  var b;try{b=JSON.parse(o&&o.body||'{}')}catch(e){b={}}var a=b.action,g=b.args||{},P=N();wire();
+  var b;try{b=JSON.parse(o&&o.body||'{}')}catch(e){b={}}var a=b.action,g=b.args||{},P=N();if(g.collection&&g.collection!=='conquian_bluetooth')return resp(a==='records.list'?{data:{records:[]}}:{data:{id:'local'}});wire();
   try{
    if(a==='records.create'){var v=g.value,k=g.idempotency_key;
     if(k&&created[k]){var rid=await created[k];return resp({data:{id:rid}})}
