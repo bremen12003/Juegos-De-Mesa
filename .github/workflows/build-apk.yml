@@ -27,15 +27,15 @@ jobs:
         run: npm install
 
       - name: Preparar carpeta www
-        run: mkdir -p www && cp index.html www/index.html
+        run: mkdir -p www && cp index.html conquian.html domino.html www/
 
       - name: Agregar plataforma Android
         run: npx cap add android
 
       - name: Plugin de conexion directa (Nearby) y permisos
         run: |
-          PKG=com.versatilidad.conquian
-          DIR=android/app/src/main/java/com/versatilidad/conquian
+          PKG=com.versatilidad.juegos
+          DIR=android/app/src/main/java/com/versatilidad/juegos
           for f in NearbyPlugin MainActivity; do
             sed "s/PACKAGE_PLACEHOLDER/$PKG/" $f.java > "$DIR/$f.java"
           done
@@ -57,5 +57,5 @@ jobs:
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: conquian-apk
+          name: juegos-de-mesa-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
