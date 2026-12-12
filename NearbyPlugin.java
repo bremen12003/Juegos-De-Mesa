@@ -82,7 +82,7 @@ public class NearbyPlugin extends Plugin {
     @PermissionCallback
     private void permsDone(PluginCall call) {
         if (!missing().isEmpty()) {
-            call.reject("Falta un permiso. En Ajustes > Apps > Conquian > Permisos acepta Ubicación PRECISA y Dispositivos cercanos.");
+            call.reject("Falta un permiso. En Ajustes > Apps > Juegos de Mesa > Permisos acepta Ubicación PRECISA y Dispositivos cercanos.");
             return;
         }
         go(call);

@@ -1,7 +1,7 @@
 {
-  "name": "conquian",
+  "name": "juegos-de-mesa",
   "version": "1.0.0",
-  "description": "Conquian - Juegos de mesa",
+  "description": "Juegos de mesa - Versatilidad Musical",
   "dependencies": {
     "@capacitor/core": "^8.5.0",
     "@capacitor/cli": "^8.5.0",

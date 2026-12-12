@@ -1,6 +1,6 @@
 {
-  "appId": "com.versatilidad.conquian",
-  "appName": "Conquian",
+  "appId": "com.versatilidad.juegos",
+  "appName": "Juegos de Mesa",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
