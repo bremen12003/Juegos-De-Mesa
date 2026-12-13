@@ -2728,7 +2728,7 @@ body{
    if(a==='records.list'){
     if(!discOn){await P.start({mode:'join',name:'J'});discOn=true}
     clearTimeout(discTimer);discTimer=setTimeout(function(){if(discOn){discOn=false;try{P.stopDiscovery()}catch(e){}}},6000);
-    var r=await P.listFound();dbg('🔎 buscando · mesas vistas: '+(r.list||[]).length+((r.list||[]).length?' → '+r.list.map(function(x){return x.name}).join(', '):''));return resp({data:{records:(r.list||[]).filter(function(x){return String(x.name).indexOf('DOM:')!==0}).map(stub)}})}
+    var r=await P.listFound();dbg('🔎 buscando · mesas vistas: '+(r.list||[]).length+((r.list||[]).length?' → '+r.list.map(function(x){return x.name}).join(', '):''));return resp({data:{records:(r.list||[]).filter(function(x){return !/^(DOM|SYE):/.test(String(x.name))}).map(stub)}})}
    if(a==='records.get'){var id2=g.id;
     if(store[id2]&&(id2===cur&&(myCode||peerUp)))return resp({data:{id:id2,value:store[id2]}});
     if(String(id2).indexOf('mesa-')===0)return resp({data:store[id2]?{id:id2,value:store[id2]}:null});

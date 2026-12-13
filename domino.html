@@ -61,6 +61,7 @@ body{-webkit-user-select:none;user-select:none;margin:0;background:#0a5a2c;font-
 <div id="modal"><div class="card"><h1>DOMINÓ</h1>
 <div id="pMenu"><p>¿Cómo quieres jugar?</p><div class="ops" style="flex-direction:column"><button id="bMaq">CONTRA LA MÁQUINA</button><button id="bBt">BLUETOOTH · 2 JUGADORES</button><button id="bMenu" class="sec">← MENÚ DE JUEGOS</button></div></div>
 <div id="pModo" class="oculto"><p>Por JUGADAS (manos ganadas)</p><div class="ops"><button data-m="j" data-j="1">1</button><button data-m="j" data-j="3">3</button><button data-m="j" data-j="5">5</button><button data-m="j" data-j="8">8</button></div><p>Por PUNTOS</p><div class="ops"><button data-m="p" data-j="50">50</button><button data-m="p" data-j="100">100</button><button data-m="p" data-j="150">150</button></div><div class="ops"><button id="bAtras1" class="sec">← Atrás</button></div></div>
+<div id="pNombre" class="oculto"><p>¿Cómo te llamas?</p><input id="inNombre" maxlength="12" placeholder="Tu nombre" autocomplete="off" style="width:100%;font-size:20px;padding:10px;border:2px solid #0a6b35;border-radius:10px;text-align:center;margin:6px 0"><div class="ops" style="flex-direction:column"><button id="bNomOk">SIGUIENTE</button><button id="bNomAtras" class="sec">← Atrás</button></div></div>
 <div id="pBt" class="oculto"><p>Bluetooth · 2 teléfonos cerca</p><div class="ops" style="flex-direction:column"><button id="bCrear">CREAR MESA</button><button id="bUnir">UNIRME A UNA MESA</button><button id="bAtras2" class="sec">← Atrás</button></div></div>
 <div id="pEspera" class="oculto"><p id="tEspera">Creando mesa…</p><div class="ops"><button id="bAtras3" class="sec">Cancelar</button></div></div>
 <div id="pLista" class="oculto"><p>Mesas cerca de ti</p><div id="lista" class="ops" style="flex-direction:column"></div><p id="tLista" style="font-size:12px">Buscando mesas…</p><div class="ops"><button id="bAtras4" class="sec">Cancelar</button></div></div>
@@ -97,10 +98,10 @@ res.items.forEach(it=>{let f=it.f;let a=it.flip?f.b:f.a,b=it.flip?f.a:f.b;
 let el=fichaEl(a,b,it.vert?'mula':'enCadenaH');el.dataset.i=cadena.indexOf(f);if(f===ultimo)el.classList.add('ultima');el.style.position='absolute';el.style.left=it.x+'px';
 el.style.width=it.w+'px';el.style.height=it.h+'px';el.style.setProperty('--p',(6*res.sc).toFixed(1)+'px');
 el.style.top=Math.round(res.h/2+it.cy-it.h/2)+'px';c.appendChild(el)})}
-function msg(t){document.getElementById('msg').textContent=t}
+function msg(t){if(bt)t=String(t).replace(/EL RIVAL/g,NR()).replace(/— RIVAL /g,'— '+NR()+' ');document.getElementById('msg').textContent=t}
 function extremos(){if(!cadena.length)return null;return{izq:cadena[0].izq,der:cadena[cadena.length-1].der}}
 function puede(f,ex){if(esPrimeraTirada&&salidaOblig){return f.a===salidaOblig.a&&f.b===salidaOblig.b}if(!ex)return true;return f.a===ex.izq||f.b===ex.izq||f.a===ex.der||f.b===ex.der}
-function actualizar(){document.getElementById('marc').textContent=`TÚ ${ganoYo} — ${ganoMaq} ${bt?'RIVAL':'MÁQ'}`;document.getElementById('leyenda').textContent=modo==='p'?`Jugada ${manoNum} • A ${meta} puntos`:`Jugada ${manoNum}, quedan ${Math.max(0,meta-Math.max(ganoYo,ganoMaq))} • Meta ${meta}`;
+function actualizar(){document.getElementById('marc').textContent=`TÚ ${ganoYo} — ${ganoMaq} ${bt?NR():'MÁQ'}`;document.getElementById('leyenda').textContent=modo==='p'?`Jugada ${manoNum} • A ${meta} puntos`:`Jugada ${manoNum}, quedan ${Math.max(0,meta-Math.max(ganoYo,ganoMaq))} • Meta ${meta}`;
 let mq=document.getElementById('maq');mq.innerHTML='';{let n=maq.length,av=Math.max(120,mq.clientWidth-8),w=Math.max(12,Math.min(40,Math.floor((av-(n-1)*3)/Math.max(1,n))));maq.forEach(()=>{let e=document.createElement('div');e.className='mini';if(w<40){e.style.width=w+'px';e.style.minWidth=w+'px';e.style.height=Math.round(w*1.4)+'px'}mq.appendChild(e)});mq.style.gap='3px'}
 let pz=document.getElementById('pozo');pz.innerHTML='';pozo.forEach((f,i)=>{let e=document.createElement('div');e.className='pozoFicha';let col=i%7,row=Math.floor(i/7);e.style.left=(col*36)+'px';e.style.top=(row*56)+'px';e.style.zIndex=i;e.addEventListener('pointerdown',ev=>iniciar(ev,'pozo',i));pz.appendChild(e)});
 
@@ -127,7 +128,7 @@ function ocultarFin(){let m=document.getElementById('finModal');if(m)m.style.dis
 function reiniciarSerie(){ganoYo=0;ganoMaq=0;manoNum=1;ganadorAnt=null;ocultarFin();nuevaMano()}
 function salirMenu(){try{let P=NP();if(P)P.stopAll()}catch(e){}location.href='index.html'}
 function finModal(){let m=document.getElementById('finModal');if(!m){m=document.createElement('div');m.id='finModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px';document.body.appendChild(m)}
-m.innerHTML='<div class="card"><h1>'+(ganoYo>=meta?'🏆 ¡GANASTE!':'GANÓ '+R())+'</h1><p>TÚ '+ganoYo+' — '+ganoMaq+' '+(bt?'RIVAL':'MÁQ')+'</p><div class="ops" style="flex-direction:column"><button id="fnOtra">JUGAR OTRA VEZ</button><button id="fnSalir" style="background:#7a1020">SALIR</button></div></div>';m.style.display='flex';
+m.innerHTML='<div class="card"><h1>'+(ganoYo>=meta?'🏆 ¡GANASTE!':'GANÓ '+R())+'</h1><p>TÚ '+ganoYo+' — '+ganoMaq+' '+(bt?NR():'MÁQ')+'</p><div class="ops" style="flex-direction:column"><button id="fnOtra">JUGAR OTRA VEZ</button><button id="fnSalir" style="background:#7a1020">SALIR</button></div></div>';m.style.display='flex';
 document.getElementById('fnOtra').onclick=()=>{if(bt&&!bt.host){m.style.display='none';msg('ESPERANDO AL ANFITRIÓN...');try{NP().send({data:JSON.stringify({t:'again'})})}catch(e){}}else reiniciarSerie()};
 document.getElementById('fnSalir').onclick=salirMenu}
 function volarJugada(cb){let i=cadena.indexOf(ultimo);let el=document.querySelector('#cadena [data-i="'+i+'"]');let mr=document.getElementById('maq').getBoundingClientRect();if(!el){cb();return}
@@ -148,11 +149,13 @@ function turnoMaq(){if(bt){if(manoTerminada)return;let ev=evPend||'pass';evPend=
 function turnoMaqIA(){if(manoTerminada)return;let ex=extremos();let jug=maq.map((f,i)=>({f,i})).filter(x=>puede(x.f,ex));if(!jug.length){if(pozo.length>0&&!esPrimeraTirada){msg('LA MÁQUINA AGARRA DEL POZO...');actualizar();setTimeout(()=>{volarPozo(()=>{let f=pozo.pop();maq.push(f);actualizar();setTimeout(()=>{if(puede(f,extremos()))ponerMaq(maq.indexOf(f));else{msg('MÁQUINA TOMÓ Y NO LE JUGÓ');setTimeout(turnoMaq,1000)}},1000)})},800);return}msg('MÁQUINA PASÓ');setTimeout(()=>{if(pozo.length===0&&!maq.some(x=>puede(x,extremos()))&&!yo.some(x=>puede(x,extremos()))){tranca();return}turno='yo';msg('TE TOCA');actualizar()},900);return}
 let el=jug.sort((a,b)=>(b.f.a+b.f.b)-(a.f.a+a.f.b))[0];msg('LA MÁQUINA ESTÁ PENSANDO...');actualizar();setTimeout(()=>ponerMaq(el.i),1500)}
 function ponerMaq(i){let f=maq.splice(i,1)[0];let lado='der';if(cadena.length&&!esPrimeraTirada){let ex=extremos();let iz=f.a===ex.izq||f.b===ex.izq,dr=f.a===ex.der||f.b===ex.der;lado=iz&&!dr?'izq':dr&&!iz?'der':(Math.random()<.5?'izq':'der')}ponerEnCadena(f,lado);esPrimeraTirada=false;salidaOblig=null;actualizar();volarJugada(()=>setTimeout(()=>{if(maq.length===0){ganar('maq');return}if(pozo.length===0&&!yo.some(x=>puede(x,extremos()))&&!maq.some(x=>puede(x,extremos()))){tranca();return}turno='yo';msg(!yo.some(x=>puede(x,extremos()))&&pozo.length>0?'TE TOCA, NO TIENES, ARRASTRA DEL POZO':'TE TOCA');actualizar();if(!yo.some(x=>puede(x,extremos()))&&pozo.length===0){setTimeout(()=>{msg('PASASTE');turno='maq';actualizar();setTimeout(turnoMaq,800)},900)}},1100))}
-function R(){return bt?'EL RIVAL':'LA MÁQUINA'}
+function R(){return bt?NR():'LA MÁQUINA'}
+function NR(){return bt&&bt.rival?bt.rival.toUpperCase():'EL RIVAL'}
+function miNombre(){try{return(localStorage.getItem('jm_nombre')||'').trim()}catch(e){return''}}
 function suma(l){return l.reduce((t,f)=>t+f.a+f.b,0)}
 function siguienteMano(q){if(ganoYo>=meta||ganoMaq>=meta){msg(ganoYo>=meta?'🏆 ¡GANASTE LA SERIE!':'GANÓ '+(bt?'EL RIVAL':'LA MÁQUINA')+' LA SERIE');setTimeout(finModal,1800);return}if(bt&&!bt.host)return;ganadorAnt=q;manoNum++;nuevaMano()}
 function ganar(q){manoTerminada=true;let pts=modo==='p'?suma(q==='yo'?maq:yo):1;if(q==='yo')ganoYo+=pts;else ganoMaq+=pts;msg((q==='yo'?'¡GANASTE LA MANO!':'GANÓ '+R())+(modo==='p'?' +'+pts:''));actualizar();enviar(null,{k:'g',q,pts});setTimeout(()=>siguienteMano(q),1600)}
-function tranca(){manoTerminada=true;let py=suma(yo),pm=suma(maq);msg(`TRANCA • TÚ ${py} — ${bt?'RIVAL':'MÁQ'} ${pm}`);actualizar();
+function tranca(){manoTerminada=true;let py=suma(yo),pm=suma(maq);msg(`TRANCA • TÚ ${py} — ${bt?NR():'MÁQ'} ${pm}`);actualizar();
 if(py===pm){enviar(null,{k:'e',py,pm});setTimeout(()=>{msg('EMPATE, NO CUENTA, SE REPITE');setTimeout(()=>{if(!bt||bt.host)nuevaMano()},1400)},1600);return}
 setTimeout(()=>{let q=py<pm?'yo':'maq';let pts=modo==='p'?(q==='yo'?pm:py):1;if(q==='yo')ganoYo+=pts;else ganoMaq+=pts;msg((q==='yo'?'GANASTE LA TRANCA':'GANÓ '+R()+' LA TRANCA')+(modo==='p'?' +'+pts:''));actualizar();enviar(null,{k:'t',q,pts,py,pm});setTimeout(()=>siguienteMano(q),1600)},1600)}
 function nuevaMano(){let t=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)t.push({a,b});t.sort(()=>Math.random()-.5);yo=t.splice(0,7);yo.sort((x,y)=>(y.a+y.b)-(x.a+x.b)||y.a-x.a);maq=t.splice(0,7);pozo=t;cadena=[];ultimo=null;sel=null;manoTerminada=false;turno='yo';esPrimeraTirada=true;salidaOblig=null;msg('BARAJANDO...');actualizar();
@@ -162,6 +165,7 @@ const NP=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capa
 function banner(t){try{let d=document.getElementById('nx-b');if(!d){d=document.createElement('div');d.id='nx-b';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.display='none'},6000)}catch(e){}}
 let btWired=false,cola=Promise.resolve(),listTimer=0;
 function snap(ev,fin){return{yo,maq,pozo,cadena,ci:centroIdx,ul:cadena.indexOf(ultimo),turno,pt:esPrimeraTirada,so:salidaOblig,gy:ganoYo,gm:ganoMaq,mn:manoNum,ga:ganadorAnt,mt:manoTerminada,meta,modo,ev:ev||null,fin:fin||null}}
+function enviarRaw(o){if(!bt||!bt.up)return;try{NP().send({data:JSON.stringify(o)}).catch(x=>banner('No se pudo mandar: '+(x&&x.message||x)))}catch(e){}}
 function enviar(ev,fin){if(!bt||!bt.up)return;try{NP().send({data:JSON.stringify({t:'st',s:snap(ev,fin)})}).catch(x=>banner('No se pudo mandar: '+(x&&x.message||x)))}catch(e){}}
 const inv=t=>t==='yo'?'maq':t==='maq'?'yo':t;
 function adoptar(s){yo=s.maq;maq=s.yo;pozo=s.pozo;cadena=s.cadena;centroIdx=s.ci;ultimo=s.ul>=0?cadena[s.ul]:null;turno=inv(s.turno);esPrimeraTirada=s.pt;salidaOblig=s.so;ganoYo=s.gm;ganoMaq=s.gy;manoNum=s.mn;ganadorAnt=inv(s.ga);manoTerminada=s.mt;meta=s.meta;modo=s.modo;sel=null}
@@ -174,26 +178,29 @@ if(f){let q=inv(f.q);
 if(turno==='yo'){let t='TE TOCA';if(esPrimeraTirada&&salidaOblig)t='TIENES LA SALIDA, PON TU MULA DE '+salidaOblig.a;else if(!cadena.length)t='TE TOCA, SAL CON LA QUE QUIERAS';else if(!yo.some(x=>puede(x,extremos()))&&pozo.length>0)t='TE TOCA, NO TIENES, ARRASTRA DEL POZO';msg(t);pasarSiNo()}
 else{msg(s.ev==='draw'?'EL RIVAL AGARRÓ DEL POZO':esPrimeraTirada&&salidaOblig?'EL RIVAL SALE CON LA MULA DE '+salidaOblig.a:!cadena.length?'EL RIVAL SALE':'TURNO DEL RIVAL')}}
 function procesar(m,done){try{if(!bt){done();return}
+if(m.t==='hola'){bt.rival=String(m.n||'').slice(0,12)||null;actualizar();done();return}
 if(m.t==='again'){if(bt.host)reiniciarSerie();done();return}
 if(m.t!=='st'){done();return}let s=m.s;
 if(s.ev==='draw'&&!s.fin){esperando=true;msg('EL RIVAL AGARRA DEL POZO...');volarPozo(()=>{adoptar(s);ocultarFin();actualizar();tras(s);done()})}
 else if(s.ev==='play'&&!s.fin){adoptar(s);ocultarFin();esperando=true;actualizar();volarJugada(()=>{tras(s);done()})}
 else{adoptar(s);ocultarFin();actualizar();tras(s);done()}}catch(e){done()}}
 function btWire(){if(btWired)return;btWired=true;let P=NP();P.addListener('msg',e=>{try{let m=JSON.parse(e.data);cola=cola.then(()=>new Promise(r=>procesar(m,r)))}catch(x){}});P.addListener('link',e=>{if(!bt)return;if(e.up)linkArriba();else{bt.up=false;banner('Se perdió la conexión con el otro teléfono')}})}
-function mostrar(id){['pMenu','pModo','pBt','pEspera','pLista'].forEach(x=>document.getElementById(x).classList.toggle('oculto',x!==id))}
-function linkArriba(){if(!bt)return;bt.up=true;if(bt.listo)return;bt.listo=true;clearInterval(listTimer);document.getElementById('modal').classList.add('oculto');document.getElementById('btnNueva').textContent='Salir';
+function mostrar(id){['pMenu','pModo','pNombre','pBt','pEspera','pLista'].forEach(x=>document.getElementById(x).classList.toggle('oculto',x!==id))}
+function linkArriba(){if(!bt)return;bt.up=true;if(bt.listo)return;bt.listo=true;clearInterval(listTimer);enviarRaw({t:'hola',n:miNombre()||'Jugador'});document.getElementById('modal').classList.add('oculto');document.getElementById('btnNueva').textContent='Salir';
  if(bt.host){ganoYo=0;ganoMaq=0;manoNum=1;ganadorAnt=null;nuevaMano()}else{msg('CONECTADO · ESPERANDO QUE REPARTA EL ANFITRIÓN')}}
 async function crearMesa(){let P=NP();btWire();let code=String(1000+Math.floor(Math.random()*9000));bt={host:true,up:false,code};mostrar('pEspera');document.getElementById('tEspera').textContent='Creando mesa…';
- try{await P.start({mode:'host',name:'DOM:'+code+'|'+modo+'|'+meta});document.getElementById('tEspera').textContent='MESA '+code+' · esperando al otro teléfono…'}catch(e){banner((e&&e.message)||String(e));bt=null;mostrar('pBt')}}
+ try{await P.start({mode:'host',name:'DOM:'+code+'|'+modo+'|'+meta+'|'+(miNombre()||'Jugador')});document.getElementById('tEspera').textContent='MESA '+code+' · esperando al otro teléfono…'}catch(e){banner((e&&e.message)||String(e));bt=null;mostrar('pBt')}}
 async function unirse(){let P=NP();btWire();bt={host:false,up:false};mostrar('pLista');document.getElementById('tLista').textContent='Buscando mesas…';
  try{await P.start({mode:'join',name:'J'})}catch(e){banner((e&&e.message)||String(e));bt=null;mostrar('pBt');return}
- clearInterval(listTimer);listTimer=setInterval(async()=>{try{let r=await P.listFound();let L=(r.list||[]).filter(x=>String(x.name).indexOf('DOM:')===0);let ls=document.getElementById('lista');ls.innerHTML='';L.forEach(x=>{let p=String(x.name).slice(4).split('|');let b=document.createElement('button');b.textContent='MESA '+p[0]+' · '+(p[1]==='p'?'a '+p[2]+' puntos':p[2]+' jugada(s)');b.onclick=()=>conectar(x.id);ls.appendChild(b)});document.getElementById('tLista').textContent=L.length?'Toca la mesa para entrar':'Buscando mesas…'}catch(e){}},1500)}
+ clearInterval(listTimer);listTimer=setInterval(async()=>{try{let r=await P.listFound();let L=(r.list||[]).filter(x=>String(x.name).indexOf('DOM:')===0);let ls=document.getElementById('lista');ls.innerHTML='';L.forEach(x=>{let p=String(x.name).slice(4).split('|');let b=document.createElement('button');b.textContent=(p[3]||'MESA '+p[0])+' · '+(p[1]==='p'?'a '+p[2]+' puntos':p[2]+' jugada(s)');b.onclick=()=>conectar(x.id);ls.appendChild(b)});document.getElementById('tLista').textContent=L.length?'Toca la mesa para entrar':'Buscando mesas…'}catch(e){}},1500)}
 async function conectar(id){clearInterval(listTimer);let P=NP();document.getElementById('tLista').textContent='Conectando…';try{await P.connect({id});try{P.stopDiscovery()}catch(e){}linkArriba()}catch(e){banner('No se pudo conectar: '+((e&&e.message)||e));unirse()}}
 function cancelarBT(){clearInterval(listTimer);try{let P=NP();if(P)P.stopAll()}catch(e){}bt=null}
 document.querySelectorAll('.ops button[data-j]').forEach(b=>b.addEventListener('click',()=>{meta=+b.dataset.j;modo=b.dataset.m;if(destino==='bt'){crearMesa();return}bt=null;ganoYo=0;ganoMaq=0;manoNum=1;ganadorAnt=null;document.getElementById('modal').classList.add('oculto');nuevaMano()}));
 const $=id=>document.getElementById(id);
 $('bMaq').onclick=()=>{destino='maq';mostrar('pModo')};
-$('bBt').onclick=()=>{if(!NP()){banner('El Bluetooth solo funciona en la app instalada (APK)');return}mostrar('pBt')};
+$('bBt').onclick=()=>{if(!NP()){banner('El Bluetooth solo funciona en la app instalada (APK)');return}$('inNombre').value=miNombre();mostrar('pNombre')};
+$('bNomOk').onclick=()=>{let n=$('inNombre').value.trim();if(!n){banner('Escribe tu nombre');return}try{localStorage.setItem('jm_nombre',n)}catch(e){}mostrar('pBt')};
+$('bNomAtras').onclick=()=>mostrar('pMenu');
 $('bMenu').onclick=salirMenu;
 $('bCrear').onclick=()=>{destino='bt';mostrar('pModo')};
 $('bUnir').onclick=unirse;
