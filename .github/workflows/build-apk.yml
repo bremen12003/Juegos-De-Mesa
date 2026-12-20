@@ -27,7 +27,7 @@ jobs:
         run: npm install
 
       - name: Preparar carpeta www
-        run: mkdir -p www && cp index.html conquian.html domino.html serpientes.html www/
+        run: mkdir -p www && cp index.html conquian.html domino.html serpientes.html tomatodo.html www/
 
       - name: Agregar plataforma Android
         run: npx cap add android
