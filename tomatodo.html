@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>TOMA TODO</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:Arial,sans-serif;background:repeating-linear-gradient(90deg,#4a2c14 0 70px,#3b2410 70px 74px),#3b2410;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#top{background:linear-gradient(180deg,#7a4a16,#5a3410);padding:8px;text-align:center;flex-shrink:0}
+#top h1{margin:0;font-size:34px;letter-spacing:2px;line-height:1}
+#nueva{border:0;background:#ffcc00;font-weight:900;padding:8px 22px;border-radius:12px;font-size:18px;margin-top:6px}
+#msg{background:#2a1808;font-weight:900;font-size:19px;text-align:center;padding:8px 6px;min-height:42px}
+#stage{padding-top:56px;flex:1;display:flex;align-items:center;justify-content:center;padding:6px;min-height:0}
+#board{position:relative;width:min(99vw,56dvh);aspect-ratio:8/9.2;background:linear-gradient(180deg,#fff8dc,#f5e6b8);border:5px solid #7a4a16;border-radius:18px;box-shadow:0 18px 0 #5a3410,0 28px 35px #000c;transform:perspective(900px) rotateX(7deg)}
+.cell{box-shadow:inset 0 3px 0 #fff,inset 0 -4px 0 #0003,0 3px 4px #0005;position:absolute;transform:translate(-50%,-50%);width:12.2%;height:13.9%;background:#fff;border:2px solid #c0392b;border-radius:8px;color:#111;font-weight:900;font-size:clamp(8px,2.4vw,13px);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;padding:1px}
+.cell.pon{background:#ffe1e1}.cell.toma{background:#dcfce7}.cell.especial{background:#fef08a}.cell.todo{background:#facc15;font-size:clamp(9px,2.8vw,15px)}
+#centro{box-shadow:inset 0 6px 12px #fff9,inset 0 -10px 16px #92400e88,0 8px 14px #0007;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;height:29%;background:radial-gradient(circle,#fff7cc,#facc15);border:4px solid #7a4a16;border-radius:18px;color:#111;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
+#centro .monedas{font-size:34px;line-height:1}#centro small{font-size:13px}
+.ficha{position:absolute;width:38px;height:38px;box-shadow:inset 0 -6px 8px #0006,0 7px 8px #0009;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 6px #0009;transform:translate(-50%,-50%);z-index:5;transition:left .35s,top .35s;touch-action:none}
+#f0{background:radial-gradient(circle at 32% 28%,#fff9c4,#facc15 45%,#a16207)}#f1{background:radial-gradient(circle at 32% 28%,#fecaca,#dc2626 45%,#7f1d1d)}
+#bottom{background:linear-gradient(180deg,#5a3410,#3b2410);padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex-shrink:0}#bottom{margin-top:12px}#bottom>*{height:84px;min-width:0}
+#dado{width:auto;background:#fff;color:#111;border-radius:14px;font-size:42px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.jug{font-size:12px;letter-spacing:-.5px;background:#2a1808;border:3px dashed #ffcc00;border-radius:12px;text-align:center;font-weight:900;padding:4px}
+.jug .punto{width:36px;height:36px;margin-top:8px;border-radius:50%;border:3px solid #fff;margin:2px auto}
+.jug b{font-size:22px}.jug.activo{outline:4px solid #22c55e}
+button{box-shadow:0 6px 0 #0007,0 10px 14px #0008;border:0;font-weight:900;border-radius:12px}
+#paso{background:#22c55e;color:#fff;font-size:24px;padding:8px 10px}#paso span{font-size:11px;display:block}
+#btn{background:#ffcc00;color:#111;font-size:16px;padding:8px 10px;line-height:1.1}
+button:disabled{opacity:.45}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50}.card{background:#fff8dc;color:#111;border-radius:20px;border:5px solid #7a4a16;padding:20px;width:min(92vw,420px);text-align:center;box-shadow:0 20px 40px #000}.card h2{margin:0 0 8px;font-size:26px}.dadoIni{width:92px;height:92px;background:#fff;border:4px solid #111;border-radius:16px;font-size:78px;line-height:1;font-weight:900;display:flex;align-items:center;justify-content:center;margin:auto}.bigcol{width:84px;height:84px;border-radius:50%;border:5px solid #fff;box-shadow:0 8px 14px #0008;margin:auto}
+#nx-b{position:fixed;left:8px;right:8px;top:8px;background:#b91c1c;color:#fff;font-weight:900;padding:10px;border-radius:12px;text-align:center;z-index:99;display:none}
+.ops{display:flex;flex-direction:column;gap:10px;margin-top:12px}.ops button{padding:14px;font-size:17px;background:#ffcc00;color:#111}.ops button.sec{background:#e5d9b0;font-size:14px;padding:10px}
+#inNombre{width:100%;font-size:20px;padding:10px;border:2px solid #7a4a16;border-radius:10px;text-align:center;margin:6px 0}
+#lista button{padding:12px;font-size:16px;background:#ffcc00;color:#111}
+#btnIni{background:#ffcc00;color:#111;font-size:16px;padding:10px 16px;margin-top:10px}
+</style></head><body>
+<div id="top"><h1>TOMA TODO</h1><div style="text-align:right"><button id="nueva">Salir</button></div></div>
+<div id="msg">Bluetooth · 2 jugadores</div>
+<div id="stage"><div id="board"><div id="centro"><small style="font-size:19px">TOMA TODO</small><div class="monedas">🪙 <span id="pote">0</span></div><small>monedas</small></div><div class="ficha" id="f0"></div><div class="ficha" id="f1"></div></div></div>
+<div id="bottom"><div id="dado">🎲</div>
+<div class="jug" id="j0"><span id="n0">AMARILLO</span><div class="punto" style="background:#facc15"></div></div>
+<div class="jug" id="j1"><span id="n1">ROJO</span><div class="punto" style="background:#dc2626"></div></div>
+<button id="paso" disabled>➡️<span>1 PASO</span></button>
+<button id="btn" disabled>TIRAR<br>DADO</button></div>
+<div id="modal"><div class="card" style="max-height:92dvh;overflow-y:auto">
+<div id="pNombre"><h2>TOMA TODO</h2><p>¿Cómo te llamas?<br><small>Así te verá el otro jugador.</small></p><input id="inNombre" maxlength="12" placeholder="Tu nombre" autocomplete="off"><div class="ops"><button id="bNomOk">SIGUIENTE</button><button id="bMenu" class="sec">← MENÚ DE JUEGOS</button></div></div>
+<div id="pBt" style="display:none"><h2>BLUETOOTH</h2><p>Los dos teléfonos deben estar cerca.</p><div class="ops"><button id="bCrear">CREAR MESA</button><button id="bUnir">UNIRME A UNA MESA</button><button id="bAtras2" class="sec">← Atrás</button></div></div>
+<div id="pEspera" style="display:none"><h2 id="tEspera">Creando mesa…</h2><div class="ops"><button id="bAtras3" class="sec">Cancelar</button></div></div>
+<div id="pLista" style="display:none"><h2>Mesas cerca de ti</h2><div id="lista" class="ops"></div><p id="tLista" style="font-size:12px">Buscando mesas…</p><div class="ops"><button id="bAtras4" class="sec">Cancelar</button></div></div>
+<div id="pantallaDado" style="display:none"><h2>¿QUIÉN TIRA PRIMERO?</h2><p>El que gane escoge ficha.</p>
+<div style="display:flex;gap:16px;justify-content:center;align-items:start"><div><div class="dadoIni" id="dYo">?</div><b>TÚ</b></div><div style="font-size:28px;font-weight:900;padding-top:30px">VS</div><div><div class="dadoIni" id="dRiv">?</div><b id="nRiv">RIVAL</b></div></div>
+<p id="msgInicio" style="min-height:40px;font-weight:900"></p><button id="btnIni">🎲 TIRAR MI DADO</button></div>
+<div id="panelColor" style="display:none"><h2>¡GANASTE EL DADO!</h2><p>Escoge tu ficha. Tú tiras primero para avanzar.</p>
+<div style="display:flex;gap:24px;justify-content:center;margin:14px 0"><div><div class="bigcol" style="background:radial-gradient(circle at 32% 28%,#fff9c4,#facc15 45%,#a16207)" onclick="elegirFicha(0)"></div><b>AMARILLO</b></div><div><div class="bigcol" style="background:radial-gradient(circle at 32% 28%,#fecaca,#dc2626 45%,#7f1d1d)" onclick="elegirFicha(1)"></div><b>ROJO</b></div></div></div>
+<div id="pFin" style="display:none"><h2 id="tFin">FIN</h2><p id="pFinT"></p><div class="ops"><button id="wOtra">JUGAR OTRA VEZ</button><button id="wSalir" class="sec">SALIR</button></div></div>
+</div></div>
+<script>
+const ACC=["PON 1","PON 2","TODOS PONEN","PON 4","TIRA EL DADO","PON 3","TODOS PONEN","TOMA 2","VUELVE A TIRAR","TODOS PONEN","PON 1","REGRESA AL INICIO","TOMA 2","PON 1","TIRA EL DADO","CAMBIA DE LUGAR","PON 2","TODOS PONEN","PON 2","REGRESA AL INICIO","PON 2","VUELVE A TIRAR","PIERDE TURNO","PON 1","TIRA EL DADO","PON 1","CAMBIA DE LUGAR","REGRESA AL INICIO","TOMA 2","TODOS PONEN","CAMBIA DE LUGAR","TODOS PONEN","TOMA 1","PIERDE TURNO","TIRA EL DADO","CAMBIA DE LUGAR","PON 2","PON 1","TODOS PONEN","TOMA 2","PON 2","CAMBIA DE LUGAR","TIRA EL DADO"];
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let pos=[-1,-1],pote=0,turno=0,pasos=0,pierde=[false,false],coords=[];
+let bt=null,mi=-1,nom=['',''],jugando=false,ocup=false,colAck=false,colTimer=0,listTimer=0,btWired=false;
+function hacerCoords(){coords=[];function vuelta(c1,r1,c2,r2){for(let r=r1;r<=r2;r++)coords.push([(c1+.5)*12.5,(r+.5)*(100/7)]);for(let c=c1+1;c<=c2;c++)coords.push([(c+.5)*12.5,(r2+.5)*(100/7)]);for(let r=r2-1;r>=r1;r--)coords.push([(c2+.5)*12.5,(r+.5)*(100/7)]);for(let c=c2-1;c>c1;c--)coords.push([(c+.5)*12.5,(r1+.5)*(100/7)]);}vuelta(0,0,7,6);vuelta(1,1,6,5);coords=coords.slice(0,ACC.length);}
+
+function dibujar(){hacerCoords();const b=$('board');
+ACC.forEach((a,i)=>{let d=document.createElement('div');d.className='cell '+(a.startsWith('PON')||a=='TODOS PONEN'?'pon':a.startsWith('TOMA')?'toma':'especial');d.textContent=a;d.style.left=coords[i][0]+'%';d.style.top=coords[i][1]+'%';b.appendChild(d);});mover();}
+function mover(){[0,1].forEach(j=>{let f=$('f'+j);if(pos[j]<0){f.style.left=(j?89:11)+'%';f.style.top='-36%';f.style.zIndex=20;return;}if(pos[j]>=ACC.length){f.style.left=(j?56:44)+'%';f.style.top='50%';return;}let c=coords[pos[j]];let off=(pos[0]==pos[1])?(j?2.2:-2.2):0;f.style.left=(c[0]+off)+'%';f.style.top=c[1]+'%';});
+$('pote').textContent=pote;
+$('j0').classList.toggle('activo',jugando&&turno==0);$('j1').classList.toggle('activo',jugando&&turno==1);
+[0,1].forEach(j=>{$('n'+j).textContent=(nom[j]?nom[j].toUpperCase():(j?'ROJO':'AMARILLO'))+(j===mi?' ★':'')});}
+function decir(t){$('msg').textContent=t;}
+function nombre(j){j=(j===undefined?turno:j);return nom[j]||(j?'Rojo':'Amarillo');}
+function ctl(){let mio=jugando&&turno===mi&&!ocup;$('btn').disabled=!(mio&&pasos===0);$('paso').disabled=!(mio&&pasos>0);}
+function NP(){try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Nearby||null}catch(e){return null}}
+function banner(t){try{let d=$('nx-b');if(!d){d=document.createElement('div');d.id='nx-b';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.display='none'},6000)}catch(e){}}
+function miNombre(){try{return(localStorage.getItem('jm_nombre')||'').trim()}catch(e){return''}}
+function NR(){return bt&&bt.rival?bt.rival.toUpperCase():'EL RIVAL'}
+function panel(id){['pNombre','pBt','pEspera','pLista','pantallaDado','panelColor','pFin'].forEach(x=>{let e=$(x);if(e)e.style.display=x===id?'block':'none'});$('modal').style.display='flex'}
+function salirMenu(){try{let P=NP();if(P)P.stopAll()}catch(e){}location.href='index.html'}
+function enviar(o){if(!bt||!bt.up)return;try{NP().send({data:JSON.stringify(o)}).catch(x=>banner('No se pudo mandar: '+(x&&x.message||x)))}catch(e){}}
+function mandar(ev,v){enviar({t:'s',p:pos,pt:pote,tu:turno,pa:pasos,pi:pierde,m:$('msg').textContent,ev:ev||null,v:v||0})}
+async function dadoAnim(v){let el=$('dado');for(let i=0;i<8;i++){el.textContent=1+Math.floor(Math.random()*6);await sleep(90+i*12)}el.textContent=v}
+function resetJuego(){pos=[-1,-1];pote=0;turno=0;pasos=0;pierde=[false,false];jugando=false;ocup=false;mi=-1;nom=['',''];$('dado').textContent='🎲';mover();ctl()}
+// ===== turno propio =====
+async function tirar(){if(!jugando||turno!==mi||pasos>0||ocup)return;ocup=true;ctl();await dadoAnim(1+Math.floor(Math.random()*6));let v=+$('dado').textContent;ocup=false;pasos=v;decir(nombre()+', te salió '+v+'. Mueve tu ficha paso por paso');mandar('roll',v);ctl()}
+function paso(){if(!jugando||turno!==mi||pasos<=0||ocup)return;pos[turno]++;pasos--;
+ if(pos[turno]>=ACC.length){pos[turno]=ACC.length;pasos=0;mover();ocup=true;ctl();mandar('paso');setTimeout(ganar,450);return}
+ mover();if(pasos>0){decir(nombre()+', te faltan '+pasos);mandar('paso');ctl()}else{ocup=true;ctl();mandar('paso');setTimeout(accion,450)}}
+function poner(n){pote+=n;return n}
+function tomar(n){n=Math.min(n,pote);pote-=n;return n}
+function ganar(){let n=pote;pote=0;mover();jugando=false;decir('🏆 ¡'+nombre().toUpperCase()+' LLEGÓ AL TOMA TODO Y GANÓ! Se lleva '+n+' monedas');mandar('win',n);finPartida(turno,n)}
+function finPartida(g,n){ctl();setTimeout(()=>{$('tFin').textContent=(g===mi?'¡GANASTE!':nombre(g).toUpperCase()+' GANÓ');$('pFinT').textContent=(g===mi?'Llegaste':'Llegó')+' al Toma Todo y se lleva '+n+' monedas.';panel('pFin')},1800)}
+function accion(){let a=ACC[pos[turno]],otro=1-turno,otraVez=false,extra='';
+ if(a.startsWith('PON '))decir(nombre()+' pone '+poner(+a.slice(4))+' al centro');
+ else if(a=='TODOS PONEN'){poner(2);decir('Todos ponen 1');}
+ else if(a.startsWith('TOMA '))decir(nombre()+' toma '+tomar(+a.slice(5)));
+ else if(a=='TIRA EL DADO'||a=='VUELVE A TIRAR'){decir(nombre()+' vuelve a tirar');otraVez=true;}
+ else if(a=='PIERDE TURNO'){pierde[turno]=true;decir(nombre()+' pierde turno');}
+ else if(a=='REGRESA AL INICIO'){pos[turno]=-1;decir(nombre()+' regresa al inicio, afuera');}
+ else if(a=='CAMBIA DE LUGAR'){[pos[0],pos[1]]=[pos[1],pos[0]];decir('Cambian de lugar');}
+ else decir(a);
+ mover();mandar('acc');
+ setTimeout(()=>{if(!otraVez){turno=otro;if(pierde[turno]){pierde[turno]=false;extra=nombre()+' pierde su turno • ';turno=1-turno;}}
+  mover();ocup=false;decir(extra+'Tira el dado, '+nombre());mandar('fin');ctl()},1400)}
+$('btn').onclick=tirar;$('paso').onclick=paso;
+[0,1].forEach(j=>$('f'+j).addEventListener('pointerdown',()=>{if(j===turno&&j===mi)paso()}));
+// ===== inicio: dado de cada quien =====
+function abrirDuelo(){resetJuego();bt.duelo=true;bt.mio=null;bt.suyo=null;bt.fin=false;colAck=false;clearInterval(colTimer);$('nRiv').textContent=NR();mover();panel('pantallaDado');$('dYo').textContent='?';$('dRiv').textContent='?';let b=$('btnIni');b.style.display='';b.disabled=false;b.textContent='🎲 TIRAR MI DADO';$('msgInicio').textContent='Toca el botón para tirar tu dado. '+NR()+' también tira el suyo.';decir('¿Quién tira primero?')}
+async function tirarIni(){if(!bt||bt.mio!==null)return;let b=$('btnIni');if(b.disabled)return;b.disabled=true;b.textContent='TIRANDO...';$('msgInicio').textContent='Tirando tu dado…';let d=$('dYo');for(let i=0;i<8;i++){d.textContent=1+Math.floor(Math.random()*6);await sleep(90+i*12)}let v=1+Math.floor(Math.random()*6);d.textContent=v;await sleep(300);bt.mio=v;enviar({t:'dv',v});b.style.display='none';chequeaDuelo()}
+function chequeaDuelo(){if(!bt||bt.fin)return;if(bt.mio===null){if(bt.suyo!==null)$('msgInicio').textContent=NR()+' ya tiró. Te toca a ti, toca el botón.';return}
+ if(bt.suyo===null){$('msgInicio').textContent='Sacaste '+bt.mio+'. Esperando a que '+NR()+' tire…';return}
+ bt.fin=true;let a=bt.mio,b=bt.suyo;$('dYo').textContent=a;$('dRiv').textContent=b;
+ if(a===b){$('msgInicio').textContent='Empate ('+a+' y '+b+'). Tiren otra vez.';setTimeout(()=>{if(bt)abrirDuelo()},1800);return}
+ if(a>b){$('msgInicio').textContent='¡Ganaste el dado! '+a+' contra '+b+'. Tú escoges ficha.';setTimeout(()=>{panel('panelColor')},1800)}
+ else{$('msgInicio').textContent=NR()+' ganó el dado ('+b+' contra '+a+'). Él escoge ficha y tira primero.'}}
+$('btnIni').onclick=tirarIni;
+function empezar(c){mi=c;nom[c]=miNombre()||'Jugador';nom[1-c]=bt&&bt.rival?bt.rival:'Rival';turno=c;pos=[-1,-1];pote=0;pasos=0;pierde=[false,false];ocup=false;jugando=true;$('modal').style.display='none';$('dado').textContent='🎲';mover();decir((c===mi?'Tira el dado, ':'Tira el dado, ')+nombre());ctl()}
+function elegirFicha(c){if(!bt)return;empezar(c);let n=0;clearInterval(colTimer);enviar({t:'col',c});colTimer=setInterval(()=>{if(colAck||++n>10||!bt){clearInterval(colTimer);return}enviar({t:'col',c})},1500)}
+function iniciarDuelo(){enviar({t:'ini'});abrirDuelo()}
+// ===== mensajes =====
+function recibir(m){try{if(!bt)return;if(!bt.up)bt.up=true;
+ if(m.t==='hola'){bt.rival=String(m.n||'').slice(0,12)||null;$('nRiv').textContent=NR();return}
+ if(m.t==='again'){if(bt.host)iniciarDuelo();return}
+ if(m.t==='ini'){abrirDuelo();return}
+ if(m.t==='dv'){bt.suyo=m.v;chequeaDuelo();return}
+ if(m.t==='ack'){colAck=true;return}
+ if(m.t==='col'){enviar({t:'ack'});if(jugando)return;empezar(1-m.c);turno=m.c;mover();decir(nombre(m.c)+' escogió '+(m.c?'ROJO':'AMARILLO')+' • Él tira primero');ctl();return}
+ if(m.t==='s'){pos=m.p;pote=m.pt;turno=m.tu;pasos=m.pa;pierde=m.pi;mover();
+  if(m.ev==='roll'){dadoAnim(m.v);decir(nombre()+' sacó '+m.v)}
+  else if(m.ev==='acc'||m.ev==='fin')decir(m.m);
+  else if(m.ev==='win'){jugando=false;decir(m.m);finPartida(turno,m.v)}
+  if(m.ev!=='win')ctl();}
+ }catch(e){}}
+function btWire(){if(btWired)return;btWired=true;let P=NP();P.addListener('msg',e=>{try{recibir(JSON.parse(e.data))}catch(x){}});P.addListener('link',e=>{if(!bt)return;if(e.up)linkArriba();else{bt.up=false;banner('Se perdió la conexión con el otro teléfono')}})}
+function linkArriba(){if(!bt)return;bt.up=true;if(bt.listo)return;bt.listo=true;clearInterval(listTimer);enviar({t:'hola',n:miNombre()||'Jugador'});
+ if(bt.host){setTimeout(iniciarDuelo,900)}else{if(!bt.duelo){panel('pantallaDado');$('btnIni').style.display='none';$('msgInicio').textContent='Conectado. Esperando al anfitrión…'}setTimeout(()=>{if(bt&&!bt.duelo)enviar({t:'again'})},5000)}}
+async function crearMesa(){let P=NP();btWire();let code=String(1000+Math.floor(Math.random()*9000));bt={host:true,up:false,code};panel('pEspera');$('tEspera').textContent='Creando mesa…';
+ try{await P.start({mode:'host',name:'TT:'+code+'|'+(miNombre()||'Jugador')});$('tEspera').textContent='MESA '+code+' · esperando al otro teléfono…'}catch(e){banner((e&&e.message)||String(e));bt=null;panel('pBt')}}
+async function unirse(){let P=NP();btWire();bt={host:false,up:false};panel('pLista');$('tLista').textContent='Buscando mesas…';
+ try{await P.start({mode:'join',name:'J'})}catch(e){banner((e&&e.message)||String(e));bt=null;panel('pBt');return}
+ clearInterval(listTimer);listTimer=setInterval(async()=>{try{let r=await P.listFound();let L=(r.list||[]).filter(x=>String(x.name).indexOf('TT:')===0);let ls=$('lista');ls.innerHTML='';L.forEach(x=>{let p=String(x.name).slice(3).split('|');let b=document.createElement('button');b.textContent='MESA '+p[0]+' · '+(p[1]||'');b.onclick=()=>conectar(x.id);ls.appendChild(b)});$('tLista').textContent=L.length?'Toca la mesa para entrar':'Buscando mesas…'}catch(e){}},1500)}
+async function conectar(id){clearInterval(listTimer);let P=NP();$('tLista').textContent='Conectando…';try{await P.connect({id});try{P.stopDiscovery()}catch(e){}linkArriba()}catch(e){banner('No se pudo conectar: '+((e&&e.message)||e));unirse()}}
+function cancelarBT(){clearInterval(listTimer);try{let P=NP();if(P)P.stopAll()}catch(e){}bt=null}
+$('inNombre').value=miNombre();
+$('bNomOk').onclick=()=>{let n=$('inNombre').value.trim();if(!n){banner('Escribe tu nombre');return}if(!NP()){banner('El Bluetooth solo funciona en la app instalada (APK)');return}try{localStorage.setItem('jm_nombre',n)}catch(e){}panel('pBt')};
+$('bMenu').onclick=salirMenu;$('nueva').onclick=salirMenu;$('wSalir').onclick=salirMenu;
+$('bCrear').onclick=crearMesa;$('bUnir').onclick=unirse;
+$('bAtras2').onclick=()=>panel('pNombre');$('bAtras3').onclick=()=>{cancelarBT();panel('pBt')};$('bAtras4').onclick=()=>{cancelarBT();panel('pBt')};
+$('wOtra').onclick=()=>{if(!bt)return;if(bt.host)iniciarDuelo();else{enviar({t:'again'});$('pFinT').textContent='Esperando al anfitrión…'}};
+window.addEventListener('pagehide',()=>{try{let P=NP();if(P&&bt)P.stopAll()}catch(e){}});
+dibujar();
+</script></body></html>
